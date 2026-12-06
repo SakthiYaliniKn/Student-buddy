@@ -1,0 +1,67 @@
+{% extends 'buddy/base.html' %}
+{% block title %}Focus timer · Student Buddy{% endblock %}
+{% block content %}
+{% include 'buddy/_head.html' with icon='focus' title='Focus timer' %}
+<p class="lede">Study in short blocks with breaks in between. Every finished focus block is added to your Growth log automatically.</p>
+
+<div class="panel timer">
+  <div class="dial" id="dial"><div><div class="mode" id="mode">Focus</div>
+  <div class="time" id="time" aria-live="off">25:00</div></div></div>
+  <div class="row">
+    <button class="btn" id="start">Start</button>
+    <button class="btn ghost" id="pause" disabled>Pause</button>
+    <button class="btn ghost" id="reset">Reset</button>
+  </div>
+  <div class="lens">
+    <label>Focus (min) <input type="number" id="focus-min" value="25" min="1" max="90"></label>
+    <label>Break (min) <input type="number" id="break-min" value="5" min="1" max="30"></label>
+  </div>
+  <p id="status" role="status"><small>Today so far: <b id="today">{{ today_hours }}</b> hours · {{ streak }} day streak</small></p>
+</div>
+
+<script>
+(function () {
+  const csrf = "{{ csrf_token }}";
+  const timeEl = document.getElementById('time'), modeEl = document.getElementById('mode');
+  const startB = document.getElementById('start'), pauseB = document.getElementById('pause'), resetB = document.getElementById('reset');
+  const focusIn = document.getElementById('focus-min'), breakIn = document.getElementById('break-min');
+  const todayEl = document.getElementById('today'), status = document.getElementById('status');
+  let mode = 'focus', remaining = 25 * 60, endAt = null, tick = null;
+
+  function mmss(s) { const m = Math.floor(s / 60), r = s % 60; return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0'); }
+  function total() { return Math.max(1, Math.min(90, parseInt(mode === 'focus' ? focusIn.value : breakIn.value) || 1)) * 60; }
+  function render() { document.getElementById('dial').style.setProperty('--p', Math.max(0, Math.min(100, remaining / total() * 100))); timeEl.textContent = mmss(remaining); modeEl.textContent = mode === 'focus' ? 'Focus' : 'Break'; document.title = mmss(remaining) + ' · Focus'; }
+  function len() { return Math.max(1, Math.min(90, parseInt(mode === 'focus' ? focusIn.value : breakIn.value) || 1)) * 60; }
+  function stop() { clearInterval(tick); tick = null; startB.disabled = false; pauseB.disabled = true; }
+
+  async function logFocus(minutes) {
+    try {
+      const res = await fetch("{% url 'focus_log' %}", { method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf }, body: JSON.stringify({ minutes: minutes }) });
+      const data = await res.json();
+      if (data.ok) { todayEl.textContent = data.today; }
+    } catch (e) { /* offline: skip logging */ }
+  }
+
+  function finish() {
+    stop();
+    if (mode === 'focus') { logFocus(Math.round(len() / 60)); mode = 'break'; } else { mode = 'focus'; }
+    remaining = len(); render();
+    status.firstElementChild.textContent = mode === 'break' ? 'Focus block done and logged. Take a break.' : 'Break over. Ready for the next block.';
+  }
+
+  startB.addEventListener('click', function () {
+    endAt = Date.now() + remaining * 1000;
+    startB.disabled = true; pauseB.disabled = false;
+    tick = setInterval(function () {
+      remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000)); render();
+      if (remaining <= 0) finish();
+    }, 250);
+  });
+  pauseB.addEventListener('click', stop);
+  resetB.addEventListener('click', function () { stop(); mode = 'focus'; remaining = len(); render(); });
+  [focusIn, breakIn].forEach(function (i) { i.addEventListener('change', function () { if (!tick) { remaining = len(); render(); } }); });
+  render();
+})();
+</script>
+{% endblock %}

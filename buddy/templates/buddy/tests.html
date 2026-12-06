@@ -1,0 +1,65 @@
+{% extends 'buddy/base.html' %}
+{% block title %}Tests · Student Buddy{% endblock %}
+{% block content %}
+{% include 'buddy/_head.html' with icon='test' title='Tests' %}
+<p class="lede">Buddy writes a multiple-choice test on any topic or from your own notes. You get a score and an explanation for every answer.</p>
+
+<form method="post" class="stack panel" id="gen-form">
+  {% csrf_token %}
+  <h2><svg class="ic"><use href="#i-spark"/></svg>Create a test</h2>
+  {% include 'buddy/_form.html' %}
+  <button class="btn" id="gen-btn">Create test</button>
+</form>
+
+{% if n %}
+<div class="stats">
+  <div><b>{{ n }}</b><span>tests taken</span></div>
+  <div><b>{{ avg }}%</b><span>average score</span></div>
+  <div><b>{{ best }}%</b><span>best score</span></div>
+</div>
+<section>
+  <h2>Your last {{ recent|length }} scores</h2>
+  <div class="score-chart" role="img" aria-label="Score history">
+    {% for a in recent %}
+    <div class="col"><div class="barv"><i style="height: {{ a.percent }}%"></i></div><small>{{ a.percent }}%</small></div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<h2 style="margin-top:2rem">Your tests</h2>
+<ul class="rows big">
+  {% for q in quizzes %}
+  <li>
+    <div class="grow">
+      <b>{{ q.title }}</b> <span class="tag">{{ q.difficulty }}</span>
+      <p class="snippet">{{ q.n_q }} questions{% if q.best is not None %} · best {{ q.best }}%{% else %} · not taken yet{% endif %}</p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="{% url 'quiz_take' q.pk %}">{% if q.best is not None %}Retake{% else %}Start{% endif %}</a>
+      <form method="post" action="{% url 'delete_item' 'quiz' q.pk %}" onsubmit="return confirm('Delete this test and its scores?')">
+        {% csrf_token %}<button class="linklike danger"><svg class="ic"><use href="#i-trash"/></svg>Delete</button>
+      </form>
+    </div>
+  </li>
+  {% empty %}
+  <li class="empty">{% include 'buddy/_empty_art.html' %}No tests yet. Create your first one above.</li>
+  {% endfor %}
+</ul>
+
+{% if board %}
+<h2 style="margin-top:2rem"><svg class="ic" style="color:var(--accent)"><use href="#i-trophy"/></svg> Top scorers</h2>
+<ul class="rows board">
+  {% for r in board %}
+  <li><span><span class="medal">{{ forloop.counter }}</span>{{ r.user__username }}</span><small>{{ r.avg|floatformat:0 }}% average · {{ r.n }} tests</small></li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<script>
+document.getElementById('gen-form').addEventListener('submit', function () {
+  const b = document.getElementById('gen-btn');
+  b.disabled = true; b.textContent = 'Buddy is writing your test...';
+});
+</script>
+{% endblock %}

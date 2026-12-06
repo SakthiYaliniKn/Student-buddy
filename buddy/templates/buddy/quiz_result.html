@@ -1,0 +1,27 @@
+{% extends 'buddy/base.html' %}
+{% block title %}Result · Student Buddy{% endblock %}
+{% block content %}
+{% include 'buddy/_head.html' with icon='trophy' title=attempt.quiz.title %}
+<div class="bigscore">{{ attempt.score }} / {{ attempt.total }}</div>
+<p class="lede"><b>{{ attempt.percent }}%</b>. {{ verdict }}
+  {% if previous %}Last time you scored {{ previous.percent }}%.{% endif %}</p>
+<div class="bar"><div class="fill" style="width: {{ attempt.percent }}%"></div></div>
+<p class="actions" style="margin: 1.2rem 0 2rem">
+  <a class="btn" href="{% url 'quiz_take' attempt.quiz.pk %}">Retake this test</a>
+  <a href="{% url 'tests' %}">Back to tests</a>
+</p>
+
+<h2>Review</h2>
+{% for r in rows %}
+<div class="q">
+  <b>{{ forloop.counter }}. {{ r.q.text }}</b>
+  <p><span class="tag {% if r.right %}s-done{% endif %}">{% if r.right %}Correct{% elif r.chosen < 0 %}Skipped{% else %}Wrong{% endif %}</span></p>
+  {% for o in r.options %}
+  <div class="opt-row {% if o.is_correct %}opt right{% elif o.is_chosen %}opt wrong{% endif %}">
+    <span>{% if o.is_correct %}✓{% elif o.is_chosen %}✗{% else %}&nbsp;{% endif %}</span><span>{{ o.text }}</span>
+  </div>
+  {% endfor %}
+  {% if r.q.explanation %}<p class="expl">{{ r.q.explanation }}</p>{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

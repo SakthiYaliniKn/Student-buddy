@@ -1,0 +1,31 @@
+{% extends 'buddy/base.html' %}
+{% block title %}Settings · Student Buddy{% endblock %}
+{% block content %}
+{% include 'buddy/_head.html' with icon='settings' title='Settings' %}
+<p class="lede">Choose the colours you like to study with. The page changes as you pick, and it is saved when you press the button.</p>
+
+<form method="post" class="stack panel">
+  {% csrf_token %}
+  <div class="field">
+    <label>{{ form.theme.label }}</label>
+    <div class="themes">
+      {% for radio in form.theme %}
+      <label>{{ radio.tag }}<span class="sw sw-{{ radio.data.value }}"><i></i><i></i></span>{{ radio.choice_label }}</label>
+      {% endfor %}
+    </div>
+    {% for e in form.theme.errors %}<p class="error">{{ e }}</p>{% endfor %}
+  </div>
+  <div class="field">
+    <label for="{{ form.daily_goal_hours.id_for_label }}">{{ form.daily_goal_hours.label }}</label>
+    {{ form.daily_goal_hours }}
+    {% for e in form.daily_goal_hours.errors %}<p class="error">{{ e }}</p>{% endfor %}
+  </div>
+  <button class="btn"><svg class="ic"><use href="#i-check"/></svg>Save settings</button>
+</form>
+
+<script>
+document.querySelectorAll('.themes input').forEach(function (r) {
+  r.addEventListener('change', function () { document.documentElement.setAttribute('data-theme', r.value); });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-theme="{{ theme }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Student Buddy{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e8f86'/%3E%3Cpath d='M10 26l22-11 22 11-22 11z' fill='white'/%3E%3Cpath d='M18 33v10c0 3 6 6 14 6s14-3 14-6V33' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'buddy/style.css' %}">
+</head>
+<body>
+  {% include 'buddy/_icons.html' %}
+  {% if user.is_authenticated %}
+  <div class="shell">
+    <aside class="side">
+      <a class="brand" href="{% url 'dashboard' %}"><span class="logo"><svg class="ic"><use href="#i-logo"/></svg></span>Student Buddy</a>
+      <nav>
+        {% url 'dashboard' as u_dash %}{% url 'notes' as u_notes %}{% url 'tasks' as u_tasks %}
+        {% url 'learning' as u_learn %}{% url 'career' as u_career %}{% url 'growth' as u_growth %}{% url 'ai_chat' as u_ai %}{% url 'tests' as u_tests %}{% url 'focus' as u_focus %}{% url 'settings' as u_set %}
+        <a href="{{ u_dash }}" {% if request.path == u_dash %}class="on"{% endif %}><svg class="ic"><use href="#i-dash"/></svg>Dashboard</a>
+        <a href="{{ u_ai }}" {% if request.path == u_ai %}class="on"{% endif %}><svg class="ic"><use href="#i-spark"/></svg>Ask Buddy</a>
+        <a href="{{ u_notes }}" {% if request.path == u_notes %}class="on"{% endif %}><svg class="ic"><use href="#i-notes"/></svg>Notes</a>
+        <a href="{{ u_tasks }}" {% if request.path == u_tasks %}class="on"{% endif %}><svg class="ic"><use href="#i-tasks"/></svg>Tasks</a>
+        <a href="{{ u_learn }}" {% if request.path == u_learn %}class="on"{% endif %}><svg class="ic"><use href="#i-learn"/></svg>Learning</a>
+        <a href="{{ u_tests }}" {% if '/tests/' in request.path %}class="on"{% endif %}><svg class="ic"><use href="#i-test"/></svg>Tests</a>
+        <a href="{{ u_focus }}" {% if request.path == u_focus %}class="on"{% endif %}><svg class="ic"><use href="#i-focus"/></svg>Focus timer</a>
+        <a href="{{ u_growth }}" {% if request.path == u_growth %}class="on"{% endif %}><svg class="ic"><use href="#i-growth"/></svg>Growth</a>
+        <a href="{{ u_career }}" {% if request.path == u_career %}class="on"{% endif %}><svg class="ic"><use href="#i-career"/></svg>Career</a>
+        <a href="{{ u_set }}" {% if request.path == u_set %}class="on"{% endif %}><svg class="ic"><use href="#i-settings"/></svg>Settings</a>
+      </nav>
+      <div class="streak-chip"><svg class="ic fire"><use href="#i-fire"/></svg><div><b>{{ nav_streak }}</b><span>day streak</span></div></div>
+      <form method="post" action="{% url 'logout' %}" class="logout">
+        {% csrf_token %}
+        <span class="who"><span class="avatar">{{ user.username|slice:":1" }}</span>{{ user.username }}</span>
+        <button class="linklike" title="Log out"><svg class="ic"><use href="#i-out"/></svg><span class="sr">Log out</span></button>
+      </form>
+    </aside>
+    <main class="main">
+      {% for m in messages %}<div class="flash" role="status">{{ m }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% else %}
+  {% block public %}{% endblock %}
+  {% endif %}
+</body>
+</html>

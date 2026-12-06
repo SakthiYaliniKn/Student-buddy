@@ -1,0 +1,32 @@
+{% extends 'buddy/base.html' %}
+{% block title %}Growth · Student Buddy{% endblock %}
+{% block content %}
+{% include 'buddy/_head.html' with icon='growth' title='Growth' %}
+<p class="lede">{{ total_hours }} hours logged in total · {{ streak }} day streak. Log today's study time and one line on what you learned.</p>
+
+<div class="week" role="img" aria-label="Study hours for the last 7 days">
+  {% for d in days %}
+  <div class="col"><div class="barv"><i style="height: {{ d.pct }}%"></i></div><span>{{ d.label }}</span><small>{{ d.hours }}h</small></div>
+  {% endfor %}
+</div>
+
+<form method="post" class="stack panel">
+  {% csrf_token %}
+  {% include 'buddy/_form.html' %}
+  <button class="btn"><svg class="ic"><use href="#i-check"/></svg>Save log</button>
+</form>
+
+<ul class="rows big">
+  {% for l in logs %}
+  <li>
+    <div class="grow"><b>{{ l.date|date:"j M Y" }}</b> · {{ l.hours }} hours
+      {% if l.reflection %}<p class="snippet">{{ l.reflection }}</p>{% endif %}</div>
+    <form method="post" action="{% url 'delete_item' 'growth' l.pk %}">
+      {% csrf_token %}<button class="linklike danger"><svg class="ic"><use href="#i-trash"/></svg>Delete</button>
+    </form>
+  </li>
+  {% empty %}
+  <li class="empty">{% include 'buddy/_empty_art.html' %}No logs yet. Add today's study time above.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'buddy/base.html' %}
+{% block title %}Learning · Student Buddy{% endblock %}
+{% block content %}
+{% include 'buddy/_head.html' with icon='learn' title='Learning' %}
+<p class="lede">Courses and topics you are working through. Progress is a number from 0 to 100.</p>
+<form method="post" class="stack panel">
+  {% csrf_token %}
+  {% include 'buddy/_form.html' %}
+  <button class="btn"><svg class="ic"><use href="#i-plus"/></svg>Add course</button>
+</form>
+
+<ul class="rows big">
+  {% for i in items %}
+  <li>
+    <div class="grow">
+      <b>{{ i.title }}</b> {% if i.link %}<a href="{{ i.link }}" target="_blank" rel="noopener noreferrer"><svg class="ic"><use href="#i-link"/></svg> Open link</a>{% endif %}
+      <div class="bar"><div class="fill" style="width: {{ i.progress }}%"></div></div>
+      <small>{{ i.progress }}% complete</small>
+    </div>
+    <form method="post" action="{% url 'delete_item' 'learning' i.pk %}">
+      {% csrf_token %}<button class="linklike danger"><svg class="ic"><use href="#i-trash"/></svg>Delete</button>
+    </form>
+  </li>
+  {% empty %}
+  <li class="empty">{% include 'buddy/_empty_art.html' %}Nothing here yet. Add a course or topic above.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

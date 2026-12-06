@@ -1,0 +1,62 @@
+{% extends 'buddy/base.html' %}
+{% block title %}Dashboard · Student Buddy{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Hi, {{ user.username }} 👋</h1>
+    <p>{% if goal_pct >= 100 %}Daily goal reached. Well done, keep the streak alive!{% else %}You are {{ goal_pct }}% of the way to today's study goal. Let's close the gap.{% endif %}</p>
+    <div class="btns">
+      <a class="btn" href="{% url 'focus' %}"><svg class="ic"><use href="#i-focus"/></svg>Start focus session</a>
+      <a class="btn ghost" href="{% url 'ai_chat' %}"><svg class="ic"><use href="#i-spark"/></svg>Ask Buddy</a>
+    </div>
+  </div>
+  <div class="ring-wrap">
+    <div class="ring" style="--p: {{ goal_pct }}"><div><b>{{ today_hours }}h</b><span>of {{ goal }}h today</span></div></div>
+  </div>
+</section>
+
+<div class="stats">
+  <div><div class="si"><svg class="ic"><use href="#i-fire"/></svg></div><b>{{ streak }}</b><span>day study streak</span></div>
+  <div><div class="si"><svg class="ic"><use href="#i-clock"/></svg></div><b>{{ week_hours }}</b><span>hours in the last 7 days</span></div>
+  <div><div class="si"><svg class="ic"><use href="#i-trophy"/></svg></div><b>{% if quiz_count %}{{ quiz_avg }}%{% else %}-{% endif %}</b><span>average test score{% if quiz_count %} ({{ quiz_count }} tests){% endif %}</span></div>
+  <div><div class="si"><svg class="ic"><use href="#i-tasks"/></svg></div><b>{{ pending_count }}</b><span>tasks still open</span></div>
+  <div><div class="si"><svg class="ic"><use href="#i-notes"/></svg></div><b>{{ notes_count }}</b><span>notes saved</span></div>
+  <div><div class="si"><svg class="ic"><use href="#i-target"/></svg></div><b>{{ goals_count }}</b><span>career goals in progress</span></div>
+</div>
+
+<div class="quick">
+  <a href="{% url 'notes' %}"><span class="qi"><svg class="ic"><use href="#i-plus"/></svg></span>New note</a>
+  <a href="{% url 'tasks' %}"><span class="qi"><svg class="ic"><use href="#i-tasks"/></svg></span>Add task</a>
+  <a href="{% url 'tests' %}"><span class="qi"><svg class="ic"><use href="#i-test"/></svg></span>Take a test</a>
+  <a href="{% url 'growth' %}"><span class="qi"><svg class="ic"><use href="#i-growth"/></svg></span>Log study time</a>
+</div>
+
+<div class="two">
+  <section>
+    <h2>Open tasks</h2>
+    <ul class="rows">
+      {% for t in pending %}
+      <li><span>{{ t.title }}</span>{% if t.due_date %}<small>due {{ t.due_date|date:"j M" }}</small>{% endif %}</li>
+      {% empty %}
+      <li class="empty">{% include 'buddy/_empty_art.html' %}Nothing pending. <a href="{% url 'tasks' %}">Add a task</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section>
+    <h2>Currently learning</h2>
+    <ul class="rows">
+      {% for i in learning %}
+      <li class="grow-li"><div class="grow"><span>{{ i.title }}</span><div class="bar"><div class="fill" style="width: {{ i.progress }}%"></div></div></div><small>{{ i.progress }}%</small></li>
+      {% empty %}
+      <li class="empty">{% include 'buddy/_empty_art.html' %}No courses yet. <a href="{% url 'learning' %}">Add one</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<p class="cta-line">
+  {% if last_attempt %}Last test: <b>{{ last_attempt.quiz.title }}</b>, {{ last_attempt.score }}/{{ last_attempt.total }} ({{ last_attempt.percent }}%). <a href="{% url 'tests' %}">Take another test</a>.
+  {% else %}Ready to check what you know? <a href="{% url 'tests' %}">Take an AI test</a>.{% endif %}
+  Stuck on a topic? <a href="{% url 'ai_chat' %}">Ask Buddy</a>.
+</p>
+{% endblock %}

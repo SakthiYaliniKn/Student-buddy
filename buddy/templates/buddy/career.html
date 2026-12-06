@@ -1,0 +1,28 @@
+{% extends 'buddy/base.html' %}
+{% block title %}Career · Student Buddy{% endblock %}
+{% block content %}
+{% include 'buddy/_head.html' with icon='career' title='Career goals' %}
+<p class="lede">Roles and internships you are aiming for, and the skills each one needs.</p>
+<form method="post" class="stack panel">
+  {% csrf_token %}
+  {% include 'buddy/_form.html' %}
+  <button class="btn"><svg class="ic"><use href="#i-plus"/></svg>Add goal</button>
+</form>
+
+<ul class="rows big">
+  {% for g in goals %}
+  <li>
+    <div class="grow">
+      <b>{{ g.role }}</b>{% if g.company %} at {{ g.company }}{% endif %}
+      <span class="tag s-{{ g.status }}">{{ g.get_status_display }}</span>
+      {% if g.skills_needed %}<p class="snippet">Skills: {{ g.skills_needed }}</p>{% endif %}
+    </div>
+    <form method="post" action="{% url 'delete_item' 'career' g.pk %}">
+      {% csrf_token %}<button class="linklike danger"><svg class="ic"><use href="#i-trash"/></svg>Delete</button>
+    </form>
+  </li>
+  {% empty %}
+  <li class="empty">{% include 'buddy/_empty_art.html' %}No goals yet. Add your first target role above.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

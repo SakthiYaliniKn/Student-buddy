@@ -1,0 +1,46 @@
+{% extends 'buddy/base.html' %}
+{% block title %}Notes · Student Buddy{% endblock %}
+{% block content %}
+{% include 'buddy/_head.html' with icon='notes' title='Notes' %}
+<p class="lede">Upload a PDF, TXT or MD file (up to 5 MB), type your notes, or let Buddy write them. Buddy uses your notes when you ask questions or take tests.</p>
+
+<form method="post" action="{% url 'notes_ai' %}" class="panel">
+  {% csrf_token %}
+  <h2><svg class="ic"><use href="#i-spark"/></svg>Make notes with AI</h2>
+  <div class="stack">
+    {% include 'buddy/_form.html' with form=ai_form %}
+    <button class="btn">Generate and save notes</button>
+  </div>
+</form>
+
+<form method="post" enctype="multipart/form-data" class="stack panel">
+  {% csrf_token %}
+  <h2><svg class="ic"><use href="#i-plus"/></svg>Add your own note</h2>
+  {% include 'buddy/_form.html' %}
+  <button class="btn">Save note</button>
+</form>
+
+<form method="get" class="searchbar" role="search">
+  <input name="q" value="{{ q }}" placeholder="Search your notes" aria-label="Search notes">
+  <button class="btn ghost"><svg class="ic"><use href="#i-search"/></svg>Search</button>
+</form>
+
+<ul class="rows big">
+  {% for n in notes %}
+  <li>
+    <div class="grow">
+      <b>{{ n.title }}</b> <span class="tag">{{ n.subject }}</span>
+      {% if n.content %}<p class="snippet">{{ n.content|truncatechars:160 }}</p>{% endif %}
+      <div class="actions">
+        {% if n.file %}<a href="{% url 'note_file' n.pk %}"><svg class="ic"><use href="#i-down"/></svg> Download file</a>{% endif %}
+      </div>
+    </div>
+    <form method="post" action="{% url 'delete_item' 'note' n.pk %}" onsubmit="return confirm('Delete this note?')">
+      {% csrf_token %}<button class="linklike danger"><svg class="ic"><use href="#i-trash"/></svg>Delete</button>
+    </form>
+  </li>
+  {% empty %}
+  <li class="empty">{% include 'buddy/_empty_art.html' %}{% if q %}No notes match "{{ q }}".{% else %}No notes yet. Save your first one above.{% endif %}</li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'buddy/base.html' %}
+{% block title %}Tasks · Student Buddy{% endblock %}
+{% block content %}
+{% include 'buddy/_head.html' with icon='tasks' title='Tasks' %}
+<form method="post" class="inline panel">
+  {% csrf_token %}
+  {% include 'buddy/_form.html' %}
+  <button class="btn"><svg class="ic"><use href="#i-plus"/></svg>Add task</button>
+</form>
+
+<ul class="rows big">
+  {% for t in tasks %}
+  <li class="{% if t.done %}done{% endif %}">
+    <form method="post" action="{% url 'task_done' t.pk %}" class="check">
+      {% csrf_token %}
+      <button class="tick" aria-label="{% if t.done %}Mark as not done{% else %}Mark as done{% endif %}">{% if t.done %}<svg class="ic" style="width:15px;height:15px;stroke-width:3"><use href="#i-check"/></svg>{% endif %}</button>
+    </form>
+    <span class="grow">{{ t.title }}{% if t.due_date %} <small>due {{ t.due_date|date:"j M" }}</small>{% endif %}</span>
+    <form method="post" action="{% url 'delete_item' 'task' t.pk %}">
+      {% csrf_token %}<button class="linklike danger"><svg class="ic"><use href="#i-trash"/></svg>Delete</button>
+    </form>
+  </li>
+  {% empty %}
+  <li class="empty">{% include 'buddy/_empty_art.html' %}No tasks yet. Add the first one above.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

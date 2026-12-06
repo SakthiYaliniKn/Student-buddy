@@ -1,0 +1,19 @@
+{% extends 'buddy/base.html' %}
+{% block title %}{{ quiz.title }} · Student Buddy{% endblock %}
+{% block content %}
+{% include 'buddy/_head.html' with icon='test' title=quiz.title %}
+<p class="lede">{{ questions|length }} questions · {{ quiz.difficulty }}. Pick one answer for each question, then submit.</p>
+
+<form method="post">
+  {% csrf_token %}
+  {% for q in questions %}
+  <fieldset class="q">
+    <legend>{{ forloop.counter }}. {{ q.text }}</legend>
+    {% for opt in q.options %}
+    <label class="opt"><input type="radio" name="q{{ q.id }}" value="{{ forloop.counter0 }}" required> <span>{{ opt }}</span></label>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  <button class="btn lg"><svg class="ic"><use href="#i-check"/></svg>Submit answers</button>
+</form>
+{% endblock %}

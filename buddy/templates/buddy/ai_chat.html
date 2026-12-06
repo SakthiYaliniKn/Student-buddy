@@ -1,0 +1,96 @@
+{% extends 'buddy/base.html' %}
+{% block title %}Ask Buddy · Student Buddy{% endblock %}
+{% block content %}
+{% include 'buddy/_head.html' with icon='spark' title='Ask Buddy' %}
+<p class="lede">Ask anything about your subjects. Buddy checks your saved notes first and remembers the last few messages.</p>
+
+<div id="chat" class="chat" aria-live="polite">
+  {% for m in history %}
+  <div class="msg {{ m.role }}"><b>{{ m.get_role_display }}</b><p>{{ m.text }}</p>{% if m.role == 'model' %}<button type="button" class="linklike save" data-id="{{ m.id }}">Save to notes</button>{% endif %}</div>
+  {% empty %}
+  <div class="msg model" id="first"><b>Buddy</b><p>Hi! What are you studying today?</p></div>
+  {% endfor %}
+</div>
+
+<div class="suggest" id="suggest">
+  <button type="button">Explain this topic simply</button>
+  <button type="button">Summarise my notes</button>
+  <button type="button">Give me a 5-day study plan</button>
+  <button type="button">Quiz me with 3 questions</button>
+</div>
+
+<form id="chat-form" class="chat-input" autocomplete="off">
+  {% csrf_token %}
+  <input id="msg" maxlength="1000" placeholder="Type your question" required>
+  <button class="btn" id="send"><svg class="ic"><use href="#i-send"/></svg>Send</button>
+</form>
+
+<form method="post" action="{% url 'ai_chat_clear' %}" onsubmit="return confirm('Clear the whole conversation?')">
+  {% csrf_token %}<button class="linklike">Clear conversation</button>
+</form>
+
+<script>
+(function () {
+  const chat = document.getElementById('chat');
+  const form = document.getElementById('chat-form');
+  const input = document.getElementById('msg');
+  const send = document.getElementById('send');
+  const csrf = form.querySelector('[name=csrfmiddlewaretoken]').value;
+
+  function saveHandler(btn) {
+    btn.addEventListener('click', async function () {
+      btn.disabled = true;
+      try {
+        const res = await fetch('/ai-chat/save/' + btn.dataset.id + '/', { method: 'POST', headers: { 'X-CSRFToken': csrf } });
+        btn.textContent = res.ok ? 'Saved to notes ✓' : 'Could not save';
+      } catch (e) { btn.textContent = 'Could not save'; }
+    });
+  }
+  document.querySelectorAll('.save').forEach(saveHandler);
+  document.querySelectorAll('#suggest button').forEach(function (b) { b.addEventListener('click', function () { input.value = b.textContent; form.requestSubmit(); }); });
+
+  function addMsg(role, who, text) {
+    const first = document.getElementById('first');
+    if (first) first.remove();
+    const wrap = document.createElement('div');
+    wrap.className = 'msg ' + role;
+    const b = document.createElement('b');
+    b.textContent = who;
+    const p = document.createElement('p');
+    p.textContent = text;           // textContent, never innerHTML: no XSS
+    wrap.appendChild(b); wrap.appendChild(p);
+    chat.appendChild(wrap);
+    window.scrollTo({ top: document.body.scrollHeight });
+    return p;
+  }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    addMsg('user', 'You', text);
+    input.value = '';
+    send.disabled = true;
+    const waiting = addMsg('model', 'Buddy', 'Thinking...');
+    try {
+      const res = await fetch("{% url 'ai_chat' %}", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
+        body: JSON.stringify({ message: text })
+      });
+      const data = await res.json();
+      waiting.textContent = data.reply;
+      if (data.id) {
+        const sb = document.createElement('button');
+        sb.type = 'button'; sb.className = 'linklike save'; sb.dataset.id = data.id; sb.textContent = 'Save to notes';
+        waiting.parentNode.appendChild(sb); saveHandler(sb);
+      }
+    } catch (err) {
+      waiting.textContent = 'Could not reach the server. Check your connection and try again.';
+    }
+    send.disabled = false;
+    input.focus();
+  });
+})();
+</script>
+{% endblock %}

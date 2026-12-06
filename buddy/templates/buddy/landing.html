@@ -1,0 +1,69 @@
+{% extends 'buddy/base.html' %}
+{% block title %}Student Buddy · Your smart study companion{% endblock %}
+{% block public %}
+<header class="pub-nav">
+  <a class="brand" href="/"><span class="logo"><svg class="ic"><use href="#i-logo"/></svg></span>Student Buddy</a>
+  <div class="links"><a href="{% url 'login' %}">Log in</a><a class="btn" href="{% url 'signup' %}">Get started</a></div>
+</header>
+
+<section class="landing-hero">
+  <div>
+    <span class="eyebrow"><svg class="ic"><use href="#i-spark"/></svg>AI-powered study companion</span>
+    <h1>Study smarter. <mark>Stay on track.</mark> Grow every day.</h1>
+    <p class="big">Notes, tasks, AI tests, a focus timer and a study assistant that reads your own notes, all in one clean place built for students.</p>
+    <div class="btns">
+      <a class="btn lg" href="{% url 'signup' %}">Start free<svg class="ic"><use href="#i-send"/></svg></a>
+      <a class="btn ghost lg" href="{% url 'login' %}">I have an account</a>
+    </div>
+    <div class="trust">
+      <span><svg class="ic"><use href="#i-check"/></svg>Free to use</span>
+      <span><svg class="ic"><use href="#i-check"/></svg>PDF notes supported</span>
+      <span><svg class="ic"><use href="#i-check"/></svg>6 colour themes</span>
+    </div>
+  </div>
+  <div class="art-wrap">{% include 'buddy/_hero_art.html' %}</div>
+</section>
+
+<section class="section" id="features">
+  <h2 class="big">Everything a student needs</h2>
+  <p class="sub">Nine tools that work together, so you stop juggling apps and start finishing work.</p>
+  <div class="features">
+    <div class="feat"><div class="fi"><svg class="ic"><use href="#i-spark"/></svg></div><h3>Ask Buddy (AI)</h3><p>Chat with an assistant that checks your saved notes first, then saves its best answers back as notes.</p></div>
+    <div class="feat"><div class="fi"><svg class="ic"><use href="#i-notes"/></svg></div><h3>Smart notes</h3><p>Upload PDFs, type your own or let AI write notes. Search everything in one place.</p></div>
+    <div class="feat"><div class="fi"><svg class="ic"><use href="#i-test"/></svg></div><h3>AI tests</h3><p>Instant multiple-choice tests on any topic with scores, explanations and a leaderboard.</p></div>
+    <div class="feat"><div class="fi"><svg class="ic"><use href="#i-focus"/></svg></div><h3>Focus timer</h3><p>Pomodoro blocks with a live progress dial. Finished sessions log themselves.</p></div>
+    <div class="feat"><div class="fi"><svg class="ic"><use href="#i-growth"/></svg></div><h3>Growth &amp; streaks</h3><p>Daily goal ring, weekly chart and a study streak that keeps you consistent.</p></div>
+    <div class="feat"><div class="fi"><svg class="ic"><use href="#i-tasks"/></svg></div><h3>Tasks</h3><p>A tidy to-do list with due dates and one-tap completion.</p></div>
+    <div class="feat"><div class="fi"><svg class="ic"><use href="#i-learn"/></svg></div><h3>Learning tracker</h3><p>Track every course and topic with a progress bar from 0 to 100.</p></div>
+    <div class="feat"><div class="fi"><svg class="ic"><use href="#i-career"/></svg></div><h3>Career goals</h3><p>Plan internships and roles, the skills each needs, and where you applied.</p></div>
+    <div class="feat"><div class="fi"><svg class="ic"><use href="#i-palette"/></svg></div><h3>Make it yours</h3><p>Pick from six themes, including a dark mode, and set your own daily goal.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="big">How it works</h2>
+  <p class="sub">From sign-up to your first study streak in a few minutes.</p>
+  <div class="steps">
+    <div class="step"><h3>Create your account</h3><p>Ten seconds, no card needed.</p></div>
+    <div class="step"><h3>Add notes &amp; tasks</h3><p>Upload a PDF or let Buddy write notes for you.</p></div>
+    <div class="step"><h3>Study &amp; test yourself</h3><p>Focus sessions, AI tests and questions to Buddy.</p></div>
+    <div class="step"><h3>Watch yourself grow</h3><p>Streaks, scores and goals on one dashboard.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="big">Pick a look you love</h2>
+  <p class="sub">Six hand-tuned themes. Switch any time from Settings.</p>
+  <div class="themes-strip">
+    <span class="sw sw-teal"><i></i><i></i></span><span class="sw sw-indigo"><i></i><i></i></span><span class="sw sw-rose"><i></i><i></i></span>
+    <span class="sw sw-sunset"><i></i><i></i></span><span class="sw sw-forest"><i></i><i></i></span><span class="sw sw-midnight"><i></i><i></i></span>
+  </div>
+</section>
+
+<section class="cta-band">
+  <h2>Ready to make studying feel lighter?</h2>
+  <p style="margin:.3rem 0 1.4rem;opacity:.9">Join Student Buddy and build your streak today.</p>
+  <a class="btn lg" href="{% url 'signup' %}">Create free account</a>
+</section>
+<p class="foot">Student Buddy · Built with Django &amp; Gemini AI</p>
+{% endblock %}
